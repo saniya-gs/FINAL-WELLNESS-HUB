@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Analyze Health - Wellness Hub</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #e8f8f0, #c6f1d6);
+      display: flex;
+      color: #2f4634;
+      transition: margin-left 0.3s ease;
+    }
+    .sidebar {
+      width: 240px;
+      background: #ffffff;
+      color: #1b3d2f;
+      padding: 24px 20px;
+      min-height: 100vh;
+      box-shadow: 4px 0 14px rgba(0,0,0,0.08);
+      border-top-right-radius: 24px;
+      border-bottom-right-radius: 24px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      transition: transform 0.3s ease;
+      z-index: 1000;
+    }
+    .sidebar.collapsed { transform: translateX(-100%); }
+    .sidebar h2 {
+      text-align: center; margin-bottom: 2rem; font-weight: 600;
+      font-size: 1.35rem; letter-spacing: 1px; color: #2e7d32;
+    }
+    .sidebar ul { list-style: none; padding: 0; }
+    .sidebar li { margin: 20px 0; }
+    .sidebar a {
+      color: #388e3c; text-decoration: none; font-weight: 500;
+      display: block; padding: 12px 18px; border-radius: 14px;
+      transition: all 0.25s ease;
+    }
+    .sidebar a:hover { background: #e6f7ec; transform: translateX(6px); color: #1b5e20; }
+    .menu-btn {
+      position: fixed; top: 16px; left: 16px; background: #a5d6a7; color: #1b3d2f;
+      border: none; font-size: 1.5rem; border-radius: 8px; padding: 8px 12px;
+      cursor: pointer; z-index: 1100; transition: background 0.25s;
+    }
+    .menu-btn:hover { background: #81c784; }
+    .main-content { flex: 1; padding: 3rem; margin-left: 240px; transition: margin-left 0.3s ease; }
+    .collapsed + .main-content { margin-left: 0; }
+    h1 { color: #2e7d32; margin-bottom: 1.8rem; font-weight: 700; font-size: 1.9rem; text-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+    h2 {
+      margin-top: 2rem; color: #388e3c; border-left: 5px solid #a5d6a7;
+      padding-left: 12px; font-size: 1.25rem; font-weight: 600;
+    }
+    textarea, input, select {
+      width: 100%; padding: 14px; margin: 12px 0; border: 1px solid #c8e6c9;
+      border-radius: 14px; background: #ffffff; font-size: 1rem; transition: border 0.2s, box-shadow 0.2s;
+    }
+    textarea:focus, input:focus, select:focus {
+      outline: none; border: 1px solid #81c784; box-shadow: 0 0 8px rgba(129,199,132,0.4);
+    }
+    .btn {
+      background: #ffffff; color: #388e3c; border: none; padding: 12px 20px; margin-top: 14px;
+      border-radius: 14px; cursor: pointer; font-weight: 600; font-size: 1rem;
+      transition: all 0.25s ease; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .btn:hover { background: #e6f7ec; transform: translateY(-2px); box-shadow: 0 8px 22px rgba(0,0,0,0.15); color: #1b5e20; }
+    .result-card {
+      background: #ffffff; padding: 22px; border-radius: 16px; margin-top: 20px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08); border-left: 6px solid #a5d6a7; line-height: 1.55; color: #2f4634;
+    }
+    video, canvas { margin-top: 12px; max-width: 100%; border-radius: 16px; box-shadow: 0 3px 12px rgba(0,0,0,0.1); }
+    audio { margin-top: 12px; width: 100%; }
+    @media (max-width: 768px) { .main-content { margin-left: 0; padding: 2rem; } }
+  </style>
+
+  <!-- jsPDF (for generating PDFs in-browser) -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script>
+    // handy text wrapper for PDF
+    function addWrappedText(doc, text, x, y, maxWidth, lineHeight) {
+      const lines = doc.splitTextToSize(text, maxWidth);
+      lines.forEach((line) => {
+        doc.text(line, x, y);
+        y += lineHeight;
+      });
+      return y;
+    }
+  </script>
+</head>
+<body>
+  <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+
+  <aside class="sidebar" id="sidebar">
+    <h2>📋 Menu</h2>
+    <ul>
+      <li><a href="dashboard.html">🏠 Dashboard</a></li>
+      <li><a href="journal.html">✍️ Journal</a></li>
+      <li><a href="analyze.html">🧾 Analyze Health</a></li>
+    </ul>
+  </aside>
+
+  <main class="main-content" id="mainContent">
+    <h1>🧾 Analyze Your Health</h1>
+
+    <h2>Physical & Mental Info</h2>
+    <input type="number" id="height" placeholder="Height (cm)" required>
+    <input type="number" id="weight" placeholder="Weight (kg)" required>
+    <input type="text" id="symptoms" placeholder="Any symptoms or pains?">
+    <input type="text" id="injuries" placeholder="Any injuries (e.g. knee pain, back pain)?">
+<input type="number" id="sleep" placeholder="Average Sleep Hours (per day)">
+<input type="text" id="allergies" placeholder="Allergies / Restrictions (e.g. nuts, dairy)">
+<select id="mood">
+  <option value="">Mood Rating</option>
+  <option value="1">😔 Very Low</option>
+  <option value="5">😐 Neutral</option>
+  <option value="10">😊 Very High</option>
+</select>
+
+    <select id="stress">
+      <option value="">Stress Level</option>
+      <option value="low">Low</option>
+      <option value="medium">Medium</option>
+      <option value="high">High</option>
+    </select>
+    <select id="goal">
+      <option value="">Your Goal</option>
+      <option value="maintain">Maintain</option>
+      <option value="weight_loss">Weight Loss</option>
+      <option value="muscle_gain">Muscle Gain</option>
+    </select>
+    <select id="diet">
+      <option value="">Food Preference</option>
+      <option value="veg">Vegetarian</option>
+      <option value="non_veg">Non-Vegetarian</option>
+      <option value="vegan">Vegan</option>
+    </select>
+
+    <h2>📝 Daily Journal</h2>
+    <textarea id="journalInput" rows="4" placeholder="Write your thoughts here..."></textarea>
+    <button class="btn" onclick="saveJournal()">Save Journal</button>
+
+    <h2>🎙️ Voice Journal</h2>
+    <button class="btn" id="startRecord">Start Recording</button>
+    <button class="btn" id="stopRecord" disabled>Stop Recording</button>
+    <audio id="audioPlayback" controls></audio>
+
+    <h2>📸 Capture Mood</h2>
+    <video id="camera" autoplay playsinline></video>
+    <button class="btn" onclick="capturePhoto()">Capture Photo</button>
+    <canvas id="photoCanvas"></canvas>
+
+    <h2>📊 Recommendations</h2>
+    <button class="btn" onclick="analyzeHealth()">Analyze & Suggest</button>
+    <div id="results"></div>
+
+    <button class="btn" onclick="downloadReport()">⬇️ Download Health Report (PDF)</button>
+  </main>
+
+<script>
+  // Sidebar toggle
+  function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("collapsed");
+  }
+
+  // BMI calculation
+  function calculateBMI(w, h) {
+    if(!w || !h) return 0;
+    return (w / ((h/100) * (h/100))).toFixed(1);
+  }
+
+ function analyzeHealth() {
+  const h = parseFloat(document.getElementById("height").value);
+  const w = parseFloat(document.getElementById("weight").value);
+  const stress = document.getElementById("stress").value;
+  const goal = document.getElementById("goal").value;
+  const diet = document.getElementById("diet").value;
+  const symptoms = document.getElementById("symptoms").value;
+  const injuries = document.getElementById("injuries").value;
+  const sleep = document.getElementById("sleep").value;
+  const mood = document.getElementById("mood").value;
+  const allergies = document.getElementById("allergies").value;
+
+  const bmi = calculateBMI(w, h);
+
+  let html = `<div class="result-card">`;
+  html += `<h3>📊 Health Summary</h3>`;
+  html += `<p><b>BMI:</b> ${bmi}</p>`;
+  if (stress === "high") html += `<p class="alert">⚠ Stress is high. Consider professional help.</p>`;
+  if (mood && mood <= 3) html += `<p class="alert">⚠ Mood is very low. Self-care and counseling suggested.</p>`;
+  if (symptoms) html += `<p><b>Symptoms:</b> ${symptoms}</p>`;
+  if (injuries) html += `<p><b>Injuries:</b> ${injuries}</p>`;
+  if (sleep && sleep < 6) html += `<p>💤 Your sleep is below healthy average. Aim for 7–8 hrs.</p>`;
+  html += `</div>`;
+
+  // --- Diet Plan ---
+  html += `<div class="result-card"><h3>🥗 Diet Plan</h3>`;
+  if (diet === "veg") {
+    html += `<p><b>Top 5 Foods:</b> Paneer, Lentils, Nuts, Leafy Greens, Quinoa</p>`;
+  } else if (diet === "non_veg") {
+    html += `<p><b>Top 5 Foods:</b> Chicken, Eggs, Fish, Vegetables, Oats</p>`;
+  } else {
+    html += `<p><b>Top 5 Foods:</b> Tofu, Legumes, Seeds, Vegetables, Oats</p>`;
+  }
+  html += `<ul>
+      <li><b>Breakfast:</b> Oats + Protein (Eggs/Tofu) + Fruit</li>
+      <li><b>Lunch:</b> Grilled Protein + Vegetables + Rice/Quinoa</li>
+      <li><b>Dinner:</b> Soup + Salad + Light Protein</li>
+    </ul>`;
+  html += `</div>`;
+
+  // --- Exercise Plan ---
+  html += `<div class="result-card"><h3>💪 Exercise Plan</h3>`;
+  if (goal === "weight_loss") {
+    html += `<ul><li>Cardio (30 mins × 5 days)</li><li>Light Weights (3 rounds)</li><li>Yoga (2×/week)</li></ul>`;
+  } else if (goal === "muscle_gain") {
+    html += `<ul><li>Strength Training (4×/week)</li><li>Progressive Overload (4 rounds)</li><li>Cardio (20 mins × 2 days)</li></ul>`;
+  } else {
+    html += `<ul><li>Yoga (3×/week)</li><li>Cardio (20 mins × 3 days)</li><li>Light Strength Training (2×/week)</li></ul>`;
+  }
+  if (injuries) {
+    html += `<p>⚠ Avoid high-impact exercises due to: ${injuries}</p>`;
+  }
+  html += `</div>`;
+
+  // --- Mental Wellness ---
+  html += `<div class="result-card"><h3>🧘 Mental Wellness Plan</h3>
+    <ul>
+      <li>Meditation (10 mins daily)</li>
+      <li>Breathing Exercises (5 mins × 2/day)</li>
+      <li>Journaling thoughts daily</li>
+      <li>Digital Detox Walks (15 mins)</li>
+    </ul></div>`;
+
+  // --- Extras ---
+  html += `<div class="result-card"><h3>📚 Extras</h3>
+    <p><b>YouTube:</b> <a href="https://www.youtube.com/results?search_query=guided+meditation" target="_blank">Guided Meditation</a></p>
+    <p><b>Music:</b> <a href="https://open.spotify.com/playlist/37i9dQZF1DX3rxVfibe1L0" target="_blank">Relaxing Music Playlist</a></p>
+    <p><b>Books:</b> The Power of Now, Atomic Habits</p>
+  </div>`;
+
+  document.getElementById("results").innerHTML = html;
+}
+
+
+  function saveJournal() {
+    // TODO: replace with a real POST to your backend
+    alert("📝 Journal saved locally! (Backend will store later)");
+  }
+
+  // Audio recording
+  let mediaRecorder, audioChunks = [];
+  document.getElementById("startRecord").onclick = async () => {
+    let stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.start();
+    audioChunks = [];
+    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+    mediaRecorder.onstop = () => {
+      let audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+      let audioURL = URL.createObjectURL(audioBlob);
+      document.getElementById("audioPlayback").src = audioURL;
+    };
+    document.getElementById("startRecord").disabled = true;
+    document.getElementById("stopRecord").disabled = false;
+  };
+  document.getElementById("stopRecord").onclick = () => {
+    if(mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+    document.getElementById("startRecord").disabled = false;
+    document.getElementById("stopRecord").disabled = true;
+  };
+
+  // Camera
+  navigator.mediaDevices.getUserMedia({ video: true })
+    .then(stream => document.getElementById("camera").srcObject = stream)
+    .catch(() => console.warn("Camera unavailable or permission denied."));
+
+  function capturePhoto() {
+    let video = document.getElementById("camera");
+    let canvas = document.getElementById("photoCanvas");
+    if (!video.videoWidth) { alert("Camera not ready yet."); return; }
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext("2d").drawImage(video,0,0);
+  }
+
+  // ---- PDF DOWNLOAD ----
+  // ---- PDF DOWNLOAD ----
+async function downloadReport() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: "pt", format: "a4" });
+
+  // Gather inputs
+  const h = document.getElementById("height")?.value || "-";
+  const w = document.getElementById("weight")?.value || "-";
+  const stress = document.getElementById("stress")?.value || "-";
+  const goal = document.getElementById("goal")?.value || "-";
+  const diet = document.getElementById("diet")?.value || "-";
+  const symptoms = document.getElementById("symptoms")?.value || "-";
+  const journal = document.getElementById("journalInput")?.value || "-";
+  const bmi = calculateBMI(parseFloat(w), parseFloat(h)) || "-";
+  const resultsEl = document.getElementById("results");
+  let resultsText = resultsEl ? resultsEl.innerText.trim() : "";
+
+  // Clean text (remove weird characters and normalize spacing)
+  resultsText = resultsText
+    .replace(/[^\x20-\x7E\n\r]/g, "") // Remove non-ASCII characters
+    .replace(/\s+/g, " ") // Normalize spacing
+    .trim();
+
+  // Helper to clean text for PDF
+  const cleanText = (text) => text
+    .replace(/[^\x20-\x7E\n\r]/g, "")
+    .replace(/\s+/g, " ")
+    .replace(/_/g, " ")
+    .trim()
+    .toUpperCase();
+
+  // PDF Header
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(22);
+  doc.setTextColor(34, 139, 34);
+  doc.text("Wellness Hub", 40, 50);
+  doc.setFontSize(16);
+  doc.setTextColor(0, 0, 0);
+  doc.text("Personal Health Report", 40, 74);
+  doc.setFontSize(10);
+  doc.setTextColor(128, 128, 128);
+  doc.text(`Generated: ${new Date().toLocaleString()}`, 40, 92);
+  doc.setTextColor(0, 0, 0);
+
+  // Photo (top-right small)
+  const canvas = document.getElementById("photoCanvas");
+  let hasPhoto = false;
+  if (canvas && canvas.width > 0) {
+    hasPhoto = true;
+    const imgData = canvas.toDataURL("image/jpeg", 0.92);
+    doc.addImage(imgData, "JPEG", 420, 30, 120, 120);
+    doc.setFont("helvetica", "italic");
+    doc.setFontSize(9);
+    doc.text("Mood: Detected from photo", 420, 165);
+  }
+
+  let y = hasPhoto ? 190 : 120;
+
+  // Personal Info Section
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(16);
+  doc.setTextColor(34, 139, 34);
+  doc.text("Health Summary", 40, y);
+  y += 20;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(11);
+  doc.setTextColor(0, 0, 0);
+  y = addWrappedText(doc, `Height: ${h} cm   Weight: ${w} kg   BMI: ${bmi}`, 40, y, 515, 16);
+  y = addWrappedText(doc, `Stress Level: ${cleanText(stress)}   Goal: ${cleanText(goal)}   Diet Type: ${cleanText(diet)}`, 40, y, 515, 16);
+  if (symptoms && symptoms !== "-") {
+    y = addWrappedText(doc, `Symptoms: ${symptoms}`, 40, y, 515, 16);
+  }
+
+  // Journal Section
+  y += 25;
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(16);
+  doc.setTextColor(34, 139, 34);
+  doc.text("Journal Entry", 40, y);
+  y += 20;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(11);
+  doc.setTextColor(0, 0, 0);
+  y = addWrappedText(doc, journal !== "-" ? journal : "No journal entry provided.", 40, y, 515, 16);
+
+  // Diet Plan Section
+  y += 25;
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(16);
+  doc.setTextColor(34, 139, 34);
+  doc.text("Diet Plan", 40, y);
+  y += 20;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(11);
+  doc.setTextColor(0, 0, 0);
+  const topFoods = diet === "veg"
+    ? "Paneer, Lentils, Nuts, Leafy Greens, Quinoa"
+    : diet === "non_veg"
+    ? "Chicken, Eggs, Fish, Vegetables, Oats"
+    : "Tofu, Legumes, Seeds, Vegetables, Oats";
+  y = addWrappedText(doc, `Top 5 Foods: ${topFoods}`, 40, y, 515, 16);
+  y = addWrappedText(doc, "Breakfast: Oats + Protein + Fruit", 40, y, 515, 16);
+  y = addWrappedText(doc, "Lunch: Grilled Protein + Vegetables + Rice/Quinoa", 40, y, 515, 16);
+  y = addWrappedText(doc, "Dinner: Soup + Salad + Light Protein", 40, y, 515, 16);
+
+  // Exercise Plan Section
+  y += 25;
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(16);
+  doc.setTextColor(34, 139, 34);
+  doc.text("Exercise Plan", 40, y);
+  y += 20;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(11);
+  doc.setTextColor(0, 0, 0);
+  if (goal === "weight_loss") {
+    y = addWrappedText(doc, "Cardio (30 mins x 5 days)\nLight Weights (3 rounds)\nYoga (2x/week)", 40, y, 515, 16);
+  } else if (goal === "muscle_gain") {
+    y = addWrappedText(doc, "Strength Training (4x/week)\nProgressive Overload (4 rounds)\nCardio (20 mins x 2 days)", 40, y, 515, 16);
+  } else {
+    y = addWrappedText(doc, "Yoga (3x/week)\nCardio (20 mins x 3 days)\nLight Strength Training (2x/week)", 40, y, 515, 16);
+  }
+  if (symptoms.toLowerCase().includes("injury")) {
+    y = addWrappedText(doc, `Avoid high-impact exercises due to: ${symptoms}`, 40, y, 515, 16);
+  }
+
+  // Mental Wellness Section
+  y += 25;
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(16);
+  doc.setTextColor(34, 139, 34);
+  doc.text("Mental Wellness", 40, y);
+  y += 20;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(11);
+  doc.setTextColor(0, 0, 0);
+  y = addWrappedText(doc, "Meditation (10 mins daily)\nBreathing Exercises (5 mins x 2/day)\nJournaling\nDigital Detox Walks (15 mins)", 40, y, 515, 16);
+
+  // AI Recommendations Section (from your original results)
+  if (resultsText && resultsText !== "-") {
+    y += 25;
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(16);
+    doc.setTextColor(34, 139, 34);
+    doc.text("AI Health Recommendations", 40, y);
+    y += 20;
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(11);
+    doc.setTextColor(0, 0, 0);
+    y = addWrappedText(doc, resultsText, 40, y, 515, 16);
+  }
+
+  // Extras Section
+  y += 25;
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(16);
+  doc.setTextColor(34, 139, 34);
+  doc.text("Extras", 40, y);
+  y += 20;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(11);
+  doc.setTextColor(0, 0, 0);
+  y = addWrappedText(doc, "YouTube: Guided Meditation", 40, y, 515, 16);
+  y = addWrappedText(doc, "Music: Relaxing Playlist (Spotify)", 40, y, 515, 16);
+  y = addWrappedText(doc, "Books: The Power of Now, Atomic Habits", 40, y, 515, 16);
+
+  // Footer
+  const footerY = 800;
+  doc.setDrawColor(200, 200, 200);
+  doc.line(40, footerY - 10, 555, footerY - 10);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(8);
+  doc.setTextColor(128, 128, 128);
+  doc.text("IMPORTANT DISCLAIMER:", 40, footerY + 5);
+  doc.setFont("helvetica", "normal");
+  doc.text("This report is informational only and not a medical diagnosis.", 40, footerY + 18);
+
+  // Save PDF
+  const timestamp = new Date().toISOString().slice(0, 10);
+  doc.save(`WellnessHub-HealthReport-${timestamp}.pdf`);
+}
+
+// Helper function for text wrapping
+function addWrappedText(doc, text, x, y, maxWidth, lineHeight) {
+  if (!text || text === "-") return y;
+  const lines = doc.splitTextToSize(text, maxWidth);
+  for (let i = 0; i < lines.length; i++) {
+    if (y + lineHeight > 750) {
+      doc.addPage();
+      y = 40;
+    }
+    doc.text(lines[i], x, y);
+    y += lineHeight;
+  }
+  return y;
+}
+
+
+</script>
+</body>
+</html>

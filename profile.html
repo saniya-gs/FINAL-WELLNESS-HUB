@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Profile - Wellness Hub</title>
+  <style>
+    /* Reset and basic */
+    body, html {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", sans-serif;
+      background: #e0f2e9;
+    }
+
+    /* Layout */
+    body.dashboard {
+      display: flex;
+    }
+
+    .sidebar {
+      width: 220px;
+      background: #0b0e0d;
+      color: white;
+      min-height: 100vh;
+      padding: 80px 1rem 1rem 1rem; /* top padding for fixed header */
+      box-sizing: border-box;
+      position: fixed;
+      left: 0;
+      top: 0;
+    }
+
+    .sidebar h2 {
+      margin-bottom: 1rem;
+    }
+
+    .sidebar ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .sidebar ul li {
+      margin: 0.8rem 0;
+    }
+
+    .sidebar ul li a {
+      color: white;
+      text-decoration: none;
+    }
+
+    .sidebar ul li a.active {
+      font-weight: bold;
+      text-decoration: underline;
+    }
+
+    /* Header */
+    header {
+      position: fixed;
+      top: 0;
+      left: 220px; /* offset by sidebar width */
+      right: 0;
+      height: 60px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 0 2rem;
+      background: #e0f2e9;
+      z-index: 1000;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    /* User menu */
+    .user-menu {
+      position: relative;
+    }
+
+    .user-menu img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #070c0c;
+      object-fit: cover;
+    }
+
+    .user-dropdown {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 50px;
+      background: #f6f9fc;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+      border-radius: 8px;
+      overflow: hidden;
+      min-width: 150px;
+      z-index: 10;
+    }
+
+    .user-dropdown a {
+      display: block;
+      padding: 0.7rem 1rem;
+      color: #333;
+      text-decoration: none;
+    }
+
+    .user-dropdown a:hover {
+      background-color: #e0f2e9;
+    }
+
+    /* Main content */
+    .main-content {
+      margin-left: 220px; /* sidebar width */
+      padding: 100px 2rem 2rem 2rem; /* top padding for fixed header */
+      flex: 1;
+    }
+
+    .profile-section {
+      background: #f6f9fc;
+      padding: 1rem 1.5rem;
+      border-radius: 10px;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    }
+
+    .btn {
+      padding: 0.7rem 1rem;
+      background-color: #2b7a78;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body class="dashboard">
+  <aside class="sidebar">
+    <h2>📋 Menu</h2>
+    <ul>
+      <li><a href="dashboard.html">🏠 Dashboard</a></li>
+      <li><a href="journal.html">✍️ Journal</a></li>
+      <li><a href="physical.html">💪 Physical Health</a></li>
+      <li><a href="mental.html">🧠 Mental Health</a></li>
+      <li><a href="profile.html" class="active">👤 Profile</a></li>
+    </ul>
+  </aside>
+
+  <header>
+    <div class="user-menu">
+      <img src="avatar.png" alt="User" id="userAvatar">
+      <div id="dropdown" class="user-dropdown">
+        <a href="profile.html">👤 Profile</a>
+        <a href="#" id="logoutTop">🚪 Logout</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <h1>👤 User Profile</h1>
+
+    <div class="profile-section" id="personalInfo">
+      <h2>Personal Information</h2>
+    </div>
+
+    <div class="profile-section" id="healthPrefs">
+      <h2>Health Preferences</h2>
+    </div>
+
+    <button class="btn">Edit Profile (coming soon)</button>
+  </main>
+
+  <script>
+    // Fetch profile from sessionStorage
+    const profile = JSON.parse(sessionStorage.getItem("profile"));
+
+    if (profile) {
+      document.getElementById("personalInfo").innerHTML = `
+        <h2>Personal Information</h2>
+        <p><strong>Name:</strong> ${profile.userId}</p>
+        <p><strong>Age:</strong> ${profile.age}</p>
+        <p><strong>Gender:</strong> ${profile.gender}</p>
+        <p><strong>Weight:</strong> ${profile.weightKg} kg</p>
+        <p><strong>Height:</strong> ${profile.heightCm} cm</p>
+        <p><strong>BMI:</strong> ${profile.bmi}</p>
+        <p><strong>Blood Pressure:</strong> ${profile.bp || "-"}</p>
+        <p><strong>Body Fat %:</strong> ${profile.bodyFat || "-"}</p>
+      `;
+
+      document.getElementById("healthPrefs").innerHTML = `
+        <h2>Health Preferences</h2>
+        <p><strong>Fitness Goal:</strong> ${profile.fitnessGoal}</p>
+        <p><strong>Exercise Level:</strong> ${profile.exerciseLevel}</p>
+        <p><strong>Stress Level:</strong> ${profile.stressLevel}</p>
+        <p><strong>Sleep Hours:</strong> ${profile.sleepHours}</p>
+        <p><strong>Mood Today:</strong> ${profile.mood}</p>
+        <p><strong>Meditation Habit:</strong> ${profile.meditation ? "Yes" : "No"}</p>
+        <p><strong>Journaling Habit:</strong> ${profile.journaling ? "Yes" : "No"}</p>
+      `;
+    } else {
+      document.getElementById("personalInfo").innerHTML = "<p>No profile found. Please login first.</p>";
+    }
+
+    // Toggle dropdown
+    const avatar = document.getElementById("userAvatar");
+    const dropdown = document.getElementById("dropdown");
+
+    avatar.addEventListener("click", () => {
+      dropdown.style.display = dropdown.style.display === "block" ? "none" : "block";
+    });
+
+    window.addEventListener("click", (e) => {
+      if (!avatar.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.style.display = "none";
+      }
+    });
+
+    document.getElementById("logoutTop").addEventListener("click", () => {
+      sessionStorage.clear();
+      alert("You have been logged out.");
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wellness Hub - Profile Setup</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body { 
+    background: #e0f2e9; 
+    font-family: "Segoe UI", sans-serif; 
+    display: flex; 
+    justify-content: center; 
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 2rem 0;
+    overflow-y: auto;
+  }
+  .login-container {
+    background: #f6f9fc;
+    padding: 2rem 3rem;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    max-width: 500px;
+    width: 100%;
+  }
+  h1 { text-align: center; margin-bottom: 1rem; color: #2b7a78; }
+  h2 { color: #205e5c; margin-top: 1rem; margin-bottom: 0.5rem; font-size: 1.1rem; }
+  label { display: block; margin: 0.5rem 0 0.2rem; font-weight: bold; color: #333; }
+  input, select {
+    width: 100%; 
+    padding: 0.5rem; 
+    margin-bottom: 0.8rem; 
+    border: 1px solid #ccc; 
+    border-radius: 6px; 
+    font-size: 1rem;
+  }
+  .btn {
+    width: 100%;
+    padding: 0.7rem;
+    background-color: #2b7a78;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    margin-top: 1rem;
+  }
+  .btn:hover { background-color: #205e5c; }
+  .bmi-display {
+    text-align: center;
+    font-weight: bold;
+    margin-top: 0.5rem;
+    color: #16a34a;
+  }
+</style>
+</head>
+<body>
+<div class="login-container">
+  <h1>Wellness Hub</h1>
+
+  <!-- Physical Info -->
+  <h2>Physical Health</h2>
+  <label for="username">Username *</label>
+  <input type="text" id="username" placeholder="Enter your name" required />
+
+  <label for="weight">Weight (kg)</label>
+  <input type="number" id="weight" placeholder="e.g. 60" required />
+
+  <label for="height">Height (cm)</label>
+  <input type="number" id="height" placeholder="e.g. 165" required />
+
+  <div class="bmi-display" id="bmiDisplay">BMI: -</div>
+
+  <label for="age">Age</label>
+  <input type="number" id="age" placeholder="e.g. 23" required />
+
+  <label for="gender">Gender</label>
+  <select id="gender">
+    <option value="female">Female</option>
+    <option value="male">Male</option>
+    <option value="other">Other</option>
+  </select>
+
+  <label for="bp">Blood Pressure (optional)</label>
+  <input type="text" id="bp" placeholder="e.g. 120/80" />
+
+  <label for="bodyFat">Body Fat % (optional)</label>
+  <input type="number" id="bodyFat" placeholder="e.g. 22" />
+
+  <label for="goal">Fitness Goal</label>
+  <select id="goal">
+    <option value="maintain">Maintain</option>
+    <option value="weight_loss">Weight Loss</option>
+    <option value="muscle_gain">Muscle Gain</option>
+  </select>
+
+  <label for="exerciseLevel">Exercise Level</label>
+  <select id="exerciseLevel">
+    <option value="beginner">Beginner</option>
+    <option value="intermediate">Intermediate</option>
+    <option value="advanced">Advanced</option>
+  </select>
+
+  <!-- Diet Preference -->
+  <h2>Diet Preference</h2>
+  <label for="diet">Food Preference</label>
+  <select id="diet">
+    <option value="veg">Vegetarian</option>
+    <option value="non_veg">Non-Vegetarian</option>
+    <option value="vegan">Vegan</option>
+  </select>
+
+  <!-- Mental Health -->
+  <h2>Mental Health</h2>
+  <label for="stress">Stress Level</label>
+  <select id="stress">
+    <option value="low">Low</option>
+    <option value="medium">Medium</option>
+    <option value="high">High</option>
+  </select>
+
+  <label for="sleep">Sleep Hours</label>
+  <input type="number" id="sleep" placeholder="e.g. 7" />
+
+  <label for="meditation">Meditation Habit</label>
+  <select id="meditation">
+    <option value="true">Yes</option>
+    <option value="false">No</option>
+  </select>
+
+  <label for="journaling">Journaling Habit</label>
+  <select id="journaling">
+    <option value="true">Yes</option>
+    <option value="false">No</option>
+  </select>
+
+  <button class="btn" id="loginBtn">Save & Continue</button>
+</div>
+
+<script>
+const bmiDisplay = document.getElementById("bmiDisplay");
+
+function calculateBMI(weight, height) {
+  if (!weight || !height) return 0;
+  const heightM = height / 100;
+  return (weight / (heightM * heightM)).toFixed(1);
+}
+
+function updateBMI() {
+  const weight = parseFloat(document.getElementById("weight").value);
+  const height = parseFloat(document.getElementById("height").value);
+  const bmi = calculateBMI(weight, height);
+  bmiDisplay.textContent = bmi ? `BMI: ${bmi}` : "BMI: -";
+  return bmi;
+}
+
+document.getElementById("weight").addEventListener("input", updateBMI);
+document.getElementById("height").addEventListener("input", updateBMI);
+
+// Show alerts based on BMI and selected goal
+document.getElementById("goal").addEventListener("change", () => {
+  const bmi = parseFloat(updateBMI());
+  const goal = document.getElementById("goal").value;
+
+  if (bmi && bmi < 18.5 && goal === "weight_loss") {
+    alert("⚠️ You are underweight. Losing more weight may harm your health!");
+  }
+  if (bmi && bmi > 25 && goal === "muscle_gain") {
+    alert("⚠️ You are overweight. Gaining more weight may harm your health!");
+  }
+});
+
+document.getElementById("loginBtn").addEventListener("click", () => {
+  const username = document.getElementById("username").value.trim();
+  if (!username) { alert("Username is required!"); return; }
+
+  const profile = {
+    userId: username,
+    weightKg: parseFloat(document.getElementById("weight").value) || 0,
+    heightCm: parseFloat(document.getElementById("height").value) || 0,
+    age: parseInt(document.getElementById("age").value) || 0,
+    gender: document.getElementById("gender").value,
+    bp: document.getElementById("bp").value || "",
+    bodyFat: parseFloat(document.getElementById("bodyFat").value) || 0,
+    fitnessGoal: document.getElementById("goal").value,
+    exerciseLevel: document.getElementById("exerciseLevel").value,
+    dietPreference: document.getElementById("diet").value,
+    bmi: calculateBMI(
+      parseFloat(document.getElementById("weight").value),
+      parseFloat(document.getElementById("height").value)
+    ),
+    stressLevel: document.getElementById("stress").value,
+    sleepHours: parseFloat(document.getElementById("sleep").value) || 0,
+    meditation: document.getElementById("meditation").value === "true",
+    journaling: document.getElementById("journaling").value === "true"
+  };
+
+  sessionStorage.setItem("profile", JSON.stringify(profile));
+  alert(`Welcome, ${username}! Redirecting to dashboard...`);
+  window.location.href = "dashboard.html";
+});
+</script>
+</body>
+</html>
